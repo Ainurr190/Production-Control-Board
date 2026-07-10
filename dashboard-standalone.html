@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production Control Board - Daily Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-size: 1.1em;
+        }
+
+        .date-time {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 5px;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .control-group input,
+        .control-group select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95em;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-export {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-export:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-print {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .btn-add {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-add:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+
+        /* Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h3 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .card-unit {
+            color: #999;
+            font-size: 0.85em;
+        }
+
+        /* Dashboard Section */
+        .dashboard-section {
+            padding: 30px;
+        }
+
+        .dashboard-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        .production-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .production-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .production-table th {
+            padding: 15px;
+            text-align: left;
+            font-size: 0.9em;
+            white-space: nowrap;
+        }
+
+        .production-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+            text-align: left;
+        }
+
+        .production-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .production-table tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .status-good {
+            background: #d4edda;
+            color: #155724;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        .status-bad {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        /* Issues Section */
+        .issues-section {
+            padding: 30px;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .issues-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .issues-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .issue-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #dc3545;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .issue-time {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .issue-content {
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        .footer {
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .control-buttons {
+                margin-left: 0;
+            }
+
+            .production-table {
+                font-size: 0.85em;
+            }
+
+            .production-table th,
+            .production-table td {
+                padding: 8px 10px;
+            }
+
+            .issues-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .controls {
+                display: none;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>📊 PRODUCTION CONTROL BOARD</h1>
+            <div class="header-info">
+                <span id="currentDate" class="date-time"></span>
+                <span id="currentTime" class="date-time"></span>
+            </div>
+        </header>
+
+        <!-- Navigation & Controls -->
+        <nav class="controls">
+            <div class="control-group">
+                <label for="lineFilter">Filter by Line:</label>
+                <select id="lineFilter" onchange="filterTable()">
+                    <option value="">All Lines</option>
+                    <option value="1">Line 1</option>
+                    <option value="2">Line 2</option>
+                    <option value="3">Line 3</option>
+                </select>
+            </div>
+            <div class="control-buttons">
+                <button onclick="exportToCSV()" class="btn btn-export">📥 Export CSV</button>
+                <button onclick="window.print()" class="btn btn-print">🖨️ Print</button>
+                <button onclick="addNewEntry()" class="btn btn-add">➕ Add Entry</button>
+            </div>
+        </nav>
+
+        <!-- Summary Cards -->
+        <section class="summary-cards">
+            <div class="card">
+                <h3>Total Production</h3>
+                <p class="card-value" id="totalProduction">0</p>
+                <span class="card-unit">units</span>
+            </div>
+            <div class="card">
+                <h3>Target</h3>
+                <p class="card-value" id="totalTarget">0</p>
+                <span class="card-unit">units</span>
+            </div>
+            <div class="card">
+                <h3>Achievement</h3>
+                <p class="card-value" id="achievement">0</p>
+                <span class="card-unit">%</span>
+            </div>
+            <div class="card">
+                <h3>Quality Pass Rate</h3>
+                <p class="card-value" id="qualityRate">0</p>
+                <span class="card-unit">%</span>
+            </div>
+            <div class="card">
+                <h3>Total Downtime</h3>
+                <p class="card-value" id="totalDowntime">0</p>
+                <span class="card-unit">min</span>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Table -->
+        <section class="dashboard-section">
+            <h2>Production Details by Line & Time</h2>
+            <div class="table-wrapper">
+                <table id="productionTable" class="production-table">
+                    <thead>
+                        <tr>
+                            <th>Line</th>
+                            <th>Model</th>
+                            <th>Time Shift</th>
+                            <th>Cycle Time</th>
+                            <th>Sample</th>
+                            <th>Pass</th>
+                            <th>Fail</th>
+                            <th>Pass Rate %</th>
+                            <th>Target</th>
+                            <th>Actual</th>
+                            <th>Production %</th>
+                            <th>Break (min)</th>
+                            <th>Down (min)</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Issues Section -->
+        <section class="issues-section">
+            <h2>⚠️ Issues & Remarks</h2>
+            <div class="issues-container" id="issuesContainer">
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Production Control Board Dashboard | Last Updated: 2026-07-10</p>
+        </footer>
+    </div>
+
+    <script>
+        // Sample Data
+        let productionData = [
+            {
+                line: '1',
+                model: 'HTF-2M',
+                timeShift: '8:00 - 9:30',
+                cycleTime: 250,
+                sample: 250,
+                pass: 250,
+                fail: 0,
+                target: 100,
+                actual: 100,
+                breakTime: 0,
+                downtime: 10,
+                remarks: 'Normal Operation'
+            },
+            {
+                line: '1',
+                model: 'HTF-2M',
+                timeShift: '9:30 - 9:45',
+                cycleTime: 15,
+                sample: 15,
+                pass: 15,
+                fail: 0,
+                target: 0,
+                actual: 0,
+                breakTime: 5,
+                downtime: 0,
+                remarks: 'REHAT (Rest Break)'
+            },
+            {
+                line: '1',
+                model: 'HTF-2M',
+                timeShift: '9:45 - 10:45',
+                cycleTime: 600,
+                sample: 600,
+                pass: 580,
+                fail: 20,
+                target: 100,
+                actual: 96,
+                breakTime: 0,
+                downtime: 5,
+                remarks: 'Clear 10, Mesi Jammed'
+            },
+            {
+                line: '2',
+                model: 'Model-A',
+                timeShift: '8:00 - 9:30',
+                cycleTime: 250,
+                sample: 250,
+                pass: 240,
+                fail: 10,
+                target: 100,
+                actual: 96,
+                breakTime: 0,
+                downtime: 0,
+                remarks: 'Normal Operation'
+            },
+            {
+                line: '2',
+                model: 'Model-A',
+                timeShift: '9:30 - 10:45',
+                cycleTime: 500,
+                sample: 500,
+                pass: 480,
+                fail: 20,
+                target: 100,
+                actual: 98,
+                breakTime: 5,
+                downtime: 15,
+                remarks: 'Coating scraped defect'
+            },
+            {
+                line: '3',
+                model: 'Model-B',
+                timeShift: '8:00 - 9:30',
+                cycleTime: 300,
+                sample: 300,
+                pass: 290,
+                fail: 10,
+                target: 100,
+                actual: 98,
+                breakTime: 0,
+                downtime: 0,
+                remarks: 'Caster script defect'
+            },
+            {
+                line: '3',
+                model: 'Model-B',
+                timeShift: '9:30 - 10:45',
+                cycleTime: 500,
+                sample: 500,
+                pass: 480,
+                fail: 20,
+                target: 100,
+                actual: 96,
+                breakTime: 5,
+                downtime: 10,
+                remarks: 'Mesi Jammed 10-40 - 10-45'
+            }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateTime();
+            renderDashboard();
+            setInterval(updateDateTime, 1000);
+        });
+
+        // Update Date and Time
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', dateOptions);
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('en-US', timeOptions);
+        }
+
+        // Render Dashboard
+        function renderDashboard() {
+            const lineFilter = document.getElementById('lineFilter').value;
+            let filteredData = productionData;
+            
+            if (lineFilter) {
+                filteredData = productionData.filter(d => d.line === lineFilter);
+            }
+            
+            renderTable(filteredData);
+            renderSummary(filteredData);
+            renderIssues(filteredData);
+        }
+
+        // Filter Table
+        function filterTable() {
+            renderDashboard();
+        }
+
+        // Render Production Table
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            data.forEach((row) => {
+                const passRate = row.sample > 0 ? ((row.pass / row.sample) * 100).toFixed(1) : 0;
+                const productionPercent = row.target > 0 ? ((row.actual / row.target) * 100).toFixed(1) : 0;
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>Line ${row.line}</strong></td>
+                    <td>${row.model}</td>
+                    <td>${row.timeShift}</td>
+                    <td>${row.cycleTime} min</td>
+                    <td>${row.sample}</td>
+                    <td class="status-good">${row.pass}</td>
+                    <td class="status-bad">${row.fail}</td>
+                    <td>${getStatusBadge(passRate)}</td>
+                    <td>${row.target}</td>
+                    <td>${row.actual}</td>
+                    <td>${getStatusBadge(productionPercent)}</td>
+                    <td>${row.breakTime}</td>
+                    <td>${row.downtime}</td>
+                    <td>${row.remarks}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Get Status Badge
+        function getStatusBadge(value) {
+            const numValue = parseFloat(value);
+            if (numValue >= 95) {
+                return `<span class="status-good">${value}%</span>`;
+            } else if (numValue >= 85) {
+                return `<span class="status-warning">${value}%</span>`;
+            } else {
+                return `<span class="status-bad">${value}%</span>`;
+            }
+        }
+
+        // Render Summary
+        function renderSummary(data) {
+            const totalProduction = data.reduce((sum, d) => sum + d.actual, 0);
+            const totalTarget = data.reduce((sum, d) => sum + d.target, 0);
+            const achievement = totalTarget > 0 ? ((totalProduction / totalTarget) * 100).toFixed(1) : 0;
+            
+            const totalPass = data.reduce((sum, d) => sum + d.pass, 0);
+            const totalSample = data.reduce((sum, d) => sum + d.sample, 0);
+            const qualityRate = totalSample > 0 ? ((totalPass / totalSample) * 100).toFixed(1) : 0;
+            
+            const totalDowntime = data.reduce((sum, d) => sum + d.downtime, 0);
+            
+            document.getElementById('totalProduction').textContent = totalProduction;
+            document.getElementById('totalTarget').textContent = totalTarget;
+            document.getElementById('achievement').textContent = achievement;
+            document.getElementById('qualityRate').textContent = qualityRate;
+            document.getElementById('totalDowntime').textContent = totalDowntime;
+        }
+
+        // Render Issues
+        function renderIssues(data) {
+            const container = document.getElementById('issuesContainer');
+            container.innerHTML = '';
+            
+            const remarksWithTime = data.filter(d => d.remarks && d.remarks !== 'Normal Operation')
+                .map(d => ({
+                    time: d.timeShift,
+                    line: d.line,
+                    remarks: d.remarks
+                }));
+            
+            if (remarksWithTime.length === 0) {
+                container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #999;">✅ No issues reported</p>';
+                return;
+            }
+            
+            remarksWithTime.forEach(issue => {
+                const card = document.createElement('div');
+                card.className = 'issue-card';
+                card.innerHTML = `
+                    <div class="issue-time">🕐 ${issue.time} - Line ${issue.line}</div>
+                    <div class="issue-content">⚠️ ${issue.remarks}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Export to CSV
+        function exportToCSV() {
+            const lineFilter = document.getElementById('lineFilter').value;
+            let filteredData = productionData;
+            
+            if (lineFilter) {
+                filteredData = productionData.filter(d => d.line === lineFilter);
+            }
+            
+            let csv = 'Line,Model,Time Shift,Cycle Time,Sample,Pass,Fail,Pass Rate %,Target,Actual,Production %,Break Time,Down Time,Remarks\n';
+            
+            filteredData.forEach(row => {
+                const passRate = row.sample > 0 ? ((row.pass / row.sample) * 100).toFixed(1) : 0;
+                const productionPercent = row.target > 0 ? ((row.actual / row.target) * 100).toFixed(1) : 0;
+                
+                csv += `${row.line},${row.model},"${row.timeShift}",${row.cycleTime},${row.sample},${row.pass},${row.fail},${passRate},${row.target},${row.actual},${productionPercent},${row.breakTime},${row.downtime},"${row.remarks}"\n`;
+            });
+            
+            const element = document.createElement('a');
+            element.setAttribute('href', 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv));
+            element.setAttribute('download', `Production-Report-${new Date().toISOString().split('T')[0]}.csv`);
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        // Add New Entry
+        function addNewEntry() {
+            alert('Add entry feature coming soon!\n\nFor now, data is displayed from sample data.');
+        }
+    </script>
+</body>
+</html>
