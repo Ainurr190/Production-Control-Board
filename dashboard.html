@@ -370,6 +370,16 @@
             color: white;
         }
 
+        .form-info {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #1565c0;
+        }
+
         /* Responsive */
         @media (max-width: 1024px) {
             .production-table {
@@ -528,6 +538,9 @@
         <div class="modal-content">
             <span class="close" onclick="closeModal()">&times;</span>
             <h2>Add New Production Entry</h2>
+            <div class="form-info">
+                ✅ Entry NO will auto-increment: <strong id="nextNo">2</strong>
+            </div>
             <form id="entryForm" onsubmit="saveEntry(event)">
                 <div class="form-row">
                     <div class="form-group">
@@ -576,7 +589,7 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label>Downtime (min):</label>
-                        <input type="number" id="formDowntime" min="0">
+                        <input type="number" id="formDowntime" min="0" value="0">
                     </div>
                 </div>
 
@@ -601,7 +614,7 @@
                 </div>
 
                 <div class="form-buttons">
-                    <button type="submit" class="btn-save">Save</button>
+                    <button type="submit" class="btn-save">Save Entry</button>
                     <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
                 </div>
             </form>
@@ -679,7 +692,7 @@
                 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${row.no}</td>
+                    <td><strong>${row.no}</strong></td>
                     <td>${row.date}</td>
                     <td>${row.moNumber}</td>
                     <td><strong>${row.lineNo}</strong></td>
@@ -687,15 +700,21 @@
                     <td>${row.clCode}</td>
                     <td>${row.lotNumber}</td>
                     <td>${row.supplyQty}</td>
-                    <td class="status-good">${row.acceptQty}</td>
+                    <td class="status-good"><strong>${row.acceptQty}</strong></td>
                     <td>${row.downtime}</td>
                     <td>${row.cause}</td>
                     <td>${row.correction}</td>
                     <td>${row.correctiveAction}</td>
-                    <td><span class="${acceptRateStatus}">${acceptRate}%</span> | ${row.remark}</td>
+                    <td><span class="${acceptRateStatus}">${acceptRate}%</span><br/>${row.remark}</td>
                 `;
                 tbody.appendChild(tr);
             });
+
+            if (data.length === 0) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = '<td colspan="14" style="text-align: center; padding: 20px; color: #999;">No data available</td>';
+                tbody.appendChild(tr);
+            }
         }
 
         // Render Summary
@@ -742,6 +761,8 @@
 
         // Add New Entry
         function addNewEntry() {
+            const nextNo = productionData.length + 1;
+            document.getElementById('nextNo').textContent = nextNo;
             document.getElementById('modal').style.display = 'block';
             document.getElementById('entryForm').reset();
             const today = new Date().toISOString().split('T')[0];
@@ -776,7 +797,7 @@
             closeModal();
             renderDashboard();
             
-            alert('✅ Entry saved successfully!');
+            alert('✅ Entry saved successfully! NO: ' + newEntry.no);
         }
 
         // Close modal when clicking outside
