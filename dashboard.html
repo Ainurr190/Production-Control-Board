@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Production Control Board - Daily Dashboard</title>
+    <title>Production Control Board - Quality Control Dashboard</title>
     <style>
         * {
             margin: 0;
@@ -20,7 +20,7 @@
         }
 
         .container {
-            max-width: 1600px;
+            max-width: 1900px;
             margin: 0 auto;
             background: white;
             border-radius: 15px;
@@ -99,6 +99,7 @@
             cursor: pointer;
             font-weight: 600;
             transition: all 0.3s ease;
+            font-size: 0.95em;
         }
 
         .btn-export {
@@ -134,7 +135,7 @@
         /* Summary Cards */
         .summary-cards {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 20px;
             padding: 30px;
             background: #f8f9fa;
@@ -157,14 +158,14 @@
 
         .card h3 {
             color: #666;
-            font-size: 0.9em;
+            font-size: 0.85em;
             margin-bottom: 10px;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
 
         .card-value {
-            font-size: 2.5em;
+            font-size: 2em;
             font-weight: 700;
             color: #667eea;
             margin: 10px 0;
@@ -172,7 +173,7 @@
 
         .card-unit {
             color: #999;
-            font-size: 0.85em;
+            font-size: 0.8em;
         }
 
         /* Dashboard Section */
@@ -196,24 +197,28 @@
             width: 100%;
             border-collapse: collapse;
             background: white;
+            font-size: 0.9em;
         }
 
         .production-table thead {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             font-weight: 600;
+            position: sticky;
+            top: 0;
         }
 
         .production-table th {
-            padding: 15px;
+            padding: 12px 10px;
             text-align: left;
-            font-size: 0.9em;
+            font-size: 0.85em;
             white-space: nowrap;
+            border: 1px solid #555;
         }
 
         .production-table td {
-            padding: 12px 15px;
-            border-bottom: 1px solid #e9ecef;
+            padding: 10px;
+            border: 1px solid #ddd;
             text-align: left;
         }
 
@@ -228,64 +233,28 @@
         .status-good {
             background: #d4edda;
             color: #155724;
-            padding: 5px 10px;
-            border-radius: 5px;
+            padding: 4px 8px;
+            border-radius: 4px;
             font-weight: 600;
+            font-size: 0.85em;
         }
 
         .status-warning {
             background: #fff3cd;
             color: #856404;
-            padding: 5px 10px;
-            border-radius: 5px;
+            padding: 4px 8px;
+            border-radius: 4px;
             font-weight: 600;
+            font-size: 0.85em;
         }
 
         .status-bad {
             background: #f8d7da;
             color: #721c24;
-            padding: 5px 10px;
-            border-radius: 5px;
+            padding: 4px 8px;
+            border-radius: 4px;
             font-weight: 600;
-        }
-
-        /* Issues Section */
-        .issues-section {
-            padding: 30px;
-            background: #f8f9fa;
-            border-top: 2px solid #e9ecef;
-        }
-
-        .issues-section h2 {
-            margin-bottom: 20px;
-            color: #333;
-            font-size: 1.5em;
-        }
-
-        .issues-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 15px;
-        }
-
-        .issue-card {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #dc3545;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        }
-
-        .issue-time {
-            color: #667eea;
-            font-weight: 600;
-            font-size: 0.9em;
-        }
-
-        .issue-content {
-            color: #666;
-            margin-top: 8px;
-            line-height: 1.5;
+            font-size: 0.85em;
         }
 
         /* Footer */
@@ -307,15 +276,16 @@
             width: 100%;
             height: 100%;
             background: rgba(0, 0, 0, 0.5);
+            overflow-y: auto;
         }
 
         .modal-content {
             background: white;
-            margin: 50px auto;
+            margin: 30px auto;
             padding: 30px;
             border-radius: 10px;
             width: 90%;
-            max-width: 500px;
+            max-width: 700px;
             max-height: 90vh;
             overflow-y: auto;
         }
@@ -337,6 +307,13 @@
             color: #333;
         }
 
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
         .form-group {
             margin-bottom: 15px;
         }
@@ -346,6 +323,7 @@
             margin-bottom: 5px;
             font-weight: 600;
             color: #555;
+            font-size: 0.9em;
         }
 
         .form-group input,
@@ -354,7 +332,7 @@
             padding: 10px;
             border: 1px solid #ddd;
             border-radius: 5px;
-            font-size: 0.95em;
+            font-size: 0.9em;
             font-family: inherit;
         }
 
@@ -393,6 +371,21 @@
         }
 
         /* Responsive */
+        @media (max-width: 1024px) {
+            .production-table {
+                font-size: 0.8em;
+            }
+
+            .production-table th,
+            .production-table td {
+                padding: 8px 5px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
         @media (max-width: 768px) {
             .header h1 {
                 font-size: 1.8em;
@@ -400,19 +393,20 @@
 
             .control-buttons {
                 margin-left: 0;
+                width: 100%;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr 1fr;
             }
 
             .production-table {
-                font-size: 0.85em;
+                font-size: 0.75em;
             }
 
             .production-table th,
             .production-table td {
-                padding: 8px 10px;
-            }
-
-            .issues-container {
-                grid-template-columns: 1fr;
+                padding: 6px 4px;
             }
         }
 
@@ -448,9 +442,9 @@
                 <label for="lineFilter">Filter by Line:</label>
                 <select id="lineFilter" onchange="filterTable()">
                     <option value="">All Lines</option>
-                    <option value="1">Line 1</option>
-                    <option value="2">Line 2</option>
-                    <option value="3">Line 3</option>
+                    <option value="HIF-36">HIF-36</option>
+                    <option value="Line-2">Line-2</option>
+                    <option value="Line-3">Line-3</option>
                 </select>
             </div>
             <div class="control-buttons">
@@ -463,23 +457,23 @@
         <!-- Summary Cards -->
         <section class="summary-cards">
             <div class="card">
-                <h3>Total Production</h3>
-                <p class="card-value" id="totalProduction">0</p>
+                <h3>Total Records</h3>
+                <p class="card-value" id="totalRecords">0</p>
+                <span class="card-unit">entries</span>
+            </div>
+            <div class="card">
+                <h3>Supply Qty</h3>
+                <p class="card-value" id="supplyQty">0</p>
                 <span class="card-unit">units</span>
             </div>
             <div class="card">
-                <h3>Target</h3>
-                <p class="card-value" id="totalTarget">0</p>
+                <h3>Accept Qty</h3>
+                <p class="card-value" id="acceptQty">0</p>
                 <span class="card-unit">units</span>
             </div>
             <div class="card">
-                <h3>Achievement</h3>
-                <p class="card-value" id="achievement">0</p>
-                <span class="card-unit">%</span>
-            </div>
-            <div class="card">
-                <h3>Quality Pass Rate</h3>
-                <p class="card-value" id="qualityRate">0</p>
+                <h3>Accept Rate</h3>
+                <p class="card-value" id="acceptRate">0</p>
                 <span class="card-unit">%</span>
             </div>
             <div class="card">
@@ -487,41 +481,39 @@
                 <p class="card-value" id="totalDowntime">0</p>
                 <span class="card-unit">min</span>
             </div>
+            <div class="card">
+                <h3>Issues Count</h3>
+                <p class="card-value" id="issuesCount">0</p>
+                <span class="card-unit">items</span>
+            </div>
         </section>
 
         <!-- Main Dashboard Table -->
         <section class="dashboard-section">
-            <h2>Production Details by Line & Time</h2>
+            <h2>📋 Production Quality Control Log</h2>
             <div class="table-wrapper">
                 <table id="productionTable" class="production-table">
                     <thead>
                         <tr>
-                            <th>Line</th>
-                            <th>Model</th>
-                            <th>Time Shift</th>
-                            <th>Cycle Time</th>
-                            <th>Sample</th>
-                            <th>Pass</th>
-                            <th>Fail</th>
-                            <th>Pass Rate %</th>
-                            <th>Target</th>
-                            <th>Actual</th>
-                            <th>Production %</th>
-                            <th>Break (min)</th>
-                            <th>Down (min)</th>
-                            <th>Remarks</th>
+                            <th>NO</th>
+                            <th>DATE</th>
+                            <th>M/O NUMBER</th>
+                            <th>LINE NO</th>
+                            <th>PRODUCT NAME</th>
+                            <th>CL CODE</th>
+                            <th>LOT NUMBER</th>
+                            <th>SUPPLY QTY</th>
+                            <th>ACCEPT QTY</th>
+                            <th>DOWNTIME</th>
+                            <th>CAUSE</th>
+                            <th>CORRECTION</th>
+                            <th>CORRECTIVE ACTION</th>
+                            <th>REMARK</th>
                         </tr>
                     </thead>
                     <tbody id="tableBody">
                     </tbody>
                 </table>
-            </div>
-        </section>
-
-        <!-- Issues Section -->
-        <section class="issues-section">
-            <h2>⚠️ Issues & Remarks</h2>
-            <div class="issues-container" id="issuesContainer">
             </div>
         </section>
 
@@ -537,54 +529,77 @@
             <span class="close" onclick="closeModal()">&times;</span>
             <h2>Add New Production Entry</h2>
             <form id="entryForm" onsubmit="saveEntry(event)">
-                <div class="form-group">
-                    <label>Line:</label>
-                    <input type="text" id="formLine" required>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date:</label>
+                        <input type="date" id="formDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>M/O Number:</label>
+                        <input type="text" id="formMONumber" required>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>Model:</label>
-                    <input type="text" id="formModel" required>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Line No:</label>
+                        <input type="text" id="formLineNo" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Product Name:</label>
+                        <input type="text" id="formProductName" required>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>Time Shift:</label>
-                    <input type="text" id="formTimeShift" placeholder="e.g., 8:00-9:30" required>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>CL Code:</label>
+                        <input type="text" id="formCLCode" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Lot Number:</label>
+                        <input type="text" id="formLotNumber" required>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>Cycle Time:</label>
-                    <input type="number" id="formCycleTime" required>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Supply Qty:</label>
+                        <input type="number" id="formSupplyQty" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Accept Qty:</label>
+                        <input type="number" id="formAcceptQty" required>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>Sample:</label>
-                    <input type="number" id="formSample" required>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Downtime (min):</label>
+                        <input type="number" id="formDowntime" min="0">
+                    </div>
                 </div>
+
                 <div class="form-group">
-                    <label>Pass:</label>
-                    <input type="number" id="formPass" required>
+                    <label>Cause:</label>
+                    <textarea id="formCause" rows="2"></textarea>
                 </div>
+
                 <div class="form-group">
-                    <label>Fail:</label>
-                    <input type="number" id="formFail" required>
+                    <label>Correction:</label>
+                    <textarea id="formCorrection" rows="2"></textarea>
                 </div>
+
                 <div class="form-group">
-                    <label>Target:</label>
-                    <input type="number" id="formTarget" required>
+                    <label>Corrective Action:</label>
+                    <textarea id="formCorrectiveAction" rows="2"></textarea>
                 </div>
+
                 <div class="form-group">
-                    <label>Actual:</label>
-                    <input type="number" id="formActual" required>
+                    <label>Remark:</label>
+                    <textarea id="formRemark" rows="2"></textarea>
                 </div>
-                <div class="form-group">
-                    <label>Break Time (min):</label>
-                    <input type="number" id="formBreak">
-                </div>
-                <div class="form-group">
-                    <label>Down Time (min):</label>
-                    <input type="number" id="formDowntime">
-                </div>
-                <div class="form-group">
-                    <label>Remarks:</label>
-                    <textarea id="formRemarks" rows="3"></textarea>
-                </div>
+
                 <div class="form-buttons">
                     <button type="submit" class="btn-save">Save</button>
                     <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
@@ -597,102 +612,20 @@
         // Sample Data
         let productionData = [
             {
-                line: '1',
-                model: 'HTF-2M',
-                timeShift: '8:00 - 9:30',
-                cycleTime: 250,
-                sample: 250,
-                pass: 250,
-                fail: 0,
-                target: 100,
-                actual: 100,
-                breakTime: 0,
-                downtime: 10,
-                remarks: 'Normal Operation'
-            },
-            {
-                line: '1',
-                model: 'HTF-2M',
-                timeShift: '9:30 - 9:45',
-                cycleTime: 15,
-                sample: 15,
-                pass: 15,
-                fail: 0,
-                target: 0,
-                actual: 0,
-                breakTime: 5,
-                downtime: 0,
-                remarks: 'REHAT (Rest Break)'
-            },
-            {
-                line: '1',
-                model: 'HTF-2M',
-                timeShift: '9:45 - 10:45',
-                cycleTime: 600,
-                sample: 600,
-                pass: 580,
-                fail: 20,
-                target: 100,
-                actual: 96,
-                breakTime: 0,
-                downtime: 5,
-                remarks: 'Clear 10, Mesi Jammed'
-            },
-            {
-                line: '2',
-                model: 'Model-A',
-                timeShift: '8:00 - 9:30',
-                cycleTime: 250,
-                sample: 250,
-                pass: 240,
-                fail: 10,
-                target: 100,
-                actual: 96,
-                breakTime: 0,
-                downtime: 0,
-                remarks: 'Normal Operation'
-            },
-            {
-                line: '2',
-                model: 'Model-A',
-                timeShift: '9:30 - 10:45',
-                cycleTime: 500,
-                sample: 500,
-                pass: 480,
-                fail: 20,
-                target: 100,
-                actual: 98,
-                breakTime: 5,
-                downtime: 15,
-                remarks: 'Coating scraped defect'
-            },
-            {
-                line: '3',
-                model: 'Model-B',
-                timeShift: '8:00 - 9:30',
-                cycleTime: 300,
-                sample: 300,
-                pass: 290,
-                fail: 10,
-                target: 100,
-                actual: 98,
-                breakTime: 0,
-                downtime: 0,
-                remarks: 'Caster script defect'
-            },
-            {
-                line: '3',
-                model: 'Model-B',
-                timeShift: '9:30 - 10:45',
-                cycleTime: 500,
-                sample: 500,
-                pass: 480,
-                fail: 20,
-                target: 100,
-                actual: 96,
-                breakTime: 5,
-                downtime: 10,
-                remarks: 'Mesi Jammed 10-40 - 10-45'
+                no: 1,
+                date: '08.07.2026',
+                moNumber: '220094738',
+                lineNo: 'HIF-36',
+                productName: 'HIF3MAW-64PB-2.54D5 (63)',
+                clCode: '610-3035-0-63',
+                lotNumber: '6G51VM',
+                supplyQty: 4800,
+                acceptQty: 2250,
+                downtime: 30,
+                cause: 'Machine Jammed',
+                correction: 'Carrier sangkut pada pressing',
+                correctiveAction: 'Replace carrier',
+                remark: '8:20-8:30'
             }
         ];
 
@@ -701,6 +634,10 @@
             updateDateTime();
             renderDashboard();
             setInterval(updateDateTime, 1000);
+            
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('formDate').value = today;
         });
 
         // Update Date and Time
@@ -719,12 +656,11 @@
             let filteredData = productionData;
             
             if (lineFilter) {
-                filteredData = productionData.filter(d => d.line === lineFilter);
+                filteredData = productionData.filter(d => d.lineNo === lineFilter);
             }
             
             renderTable(filteredData);
             renderSummary(filteredData);
-            renderIssues(filteredData);
         }
 
         // Filter Table
@@ -737,88 +673,46 @@
             const tbody = document.getElementById('tableBody');
             tbody.innerHTML = '';
             
-            data.forEach((row) => {
-                const passRate = row.sample > 0 ? ((row.pass / row.sample) * 100).toFixed(1) : 0;
-                const productionPercent = row.target > 0 ? ((row.actual / row.target) * 100).toFixed(1) : 0;
+            data.forEach((row, index) => {
+                const acceptRate = row.supplyQty > 0 ? ((row.acceptQty / row.supplyQty) * 100).toFixed(1) : 0;
+                const acceptRateStatus = acceptRate >= 95 ? 'status-good' : (acceptRate >= 80 ? 'status-warning' : 'status-bad');
                 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td><strong>Line ${row.line}</strong></td>
-                    <td>${row.model}</td>
-                    <td>${row.timeShift}</td>
-                    <td>${row.cycleTime} min</td>
-                    <td>${row.sample}</td>
-                    <td class="status-good">${row.pass}</td>
-                    <td class="status-bad">${row.fail}</td>
-                    <td>${getStatusBadge(passRate)}</td>
-                    <td>${row.target}</td>
-                    <td>${row.actual}</td>
-                    <td>${getStatusBadge(productionPercent)}</td>
-                    <td>${row.breakTime}</td>
+                    <td>${row.no}</td>
+                    <td>${row.date}</td>
+                    <td>${row.moNumber}</td>
+                    <td><strong>${row.lineNo}</strong></td>
+                    <td>${row.productName}</td>
+                    <td>${row.clCode}</td>
+                    <td>${row.lotNumber}</td>
+                    <td>${row.supplyQty}</td>
+                    <td class="status-good">${row.acceptQty}</td>
                     <td>${row.downtime}</td>
-                    <td>${row.remarks}</td>
+                    <td>${row.cause}</td>
+                    <td>${row.correction}</td>
+                    <td>${row.correctiveAction}</td>
+                    <td><span class="${acceptRateStatus}">${acceptRate}%</span> | ${row.remark}</td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
-        // Get Status Badge
-        function getStatusBadge(value) {
-            const numValue = parseFloat(value);
-            if (numValue >= 95) {
-                return `<span class="status-good">${value}%</span>`;
-            } else if (numValue >= 85) {
-                return `<span class="status-warning">${value}%</span>`;
-            } else {
-                return `<span class="status-bad">${value}%</span>`;
-            }
-        }
-
         // Render Summary
         function renderSummary(data) {
-            const totalProduction = data.reduce((sum, d) => sum + d.actual, 0);
-            const totalTarget = data.reduce((sum, d) => sum + d.target, 0);
-            const achievement = totalTarget > 0 ? ((totalProduction / totalTarget) * 100).toFixed(1) : 0;
-            
-            const totalPass = data.reduce((sum, d) => sum + d.pass, 0);
-            const totalSample = data.reduce((sum, d) => sum + d.sample, 0);
-            const qualityRate = totalSample > 0 ? ((totalPass / totalSample) * 100).toFixed(1) : 0;
-            
+            const totalRecords = data.length;
+            const supplyQty = data.reduce((sum, d) => sum + d.supplyQty, 0);
+            const acceptQty = data.reduce((sum, d) => sum + d.acceptQty, 0);
+            const acceptRate = supplyQty > 0 ? ((acceptQty / supplyQty) * 100).toFixed(1) : 0;
             const totalDowntime = data.reduce((sum, d) => sum + d.downtime, 0);
+            const issuesCount = data.filter(d => d.cause && d.cause.length > 0).length;
             
-            document.getElementById('totalProduction').textContent = totalProduction;
-            document.getElementById('totalTarget').textContent = totalTarget;
-            document.getElementById('achievement').textContent = achievement;
-            document.getElementById('qualityRate').textContent = qualityRate;
+            document.getElementById('totalRecords').textContent = totalRecords;
+            document.getElementById('supplyQty').textContent = supplyQty;
+            document.getElementById('acceptQty').textContent = acceptQty;
+            document.getElementById('acceptRate').textContent = acceptRate;
             document.getElementById('totalDowntime').textContent = totalDowntime;
-        }
-
-        // Render Issues
-        function renderIssues(data) {
-            const container = document.getElementById('issuesContainer');
-            container.innerHTML = '';
-            
-            const remarksWithTime = data.filter(d => d.remarks && d.remarks !== 'Normal Operation')
-                .map(d => ({
-                    time: d.timeShift,
-                    line: d.line,
-                    remarks: d.remarks
-                }));
-            
-            if (remarksWithTime.length === 0) {
-                container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #999;">✅ No issues reported</p>';
-                return;
-            }
-            
-            remarksWithTime.forEach(issue => {
-                const card = document.createElement('div');
-                card.className = 'issue-card';
-                card.innerHTML = `
-                    <div class="issue-time">🕐 ${issue.time} - Line ${issue.line}</div>
-                    <div class="issue-content">⚠️ ${issue.remarks}</div>
-                `;
-                container.appendChild(card);
-            });
+            document.getElementById('issuesCount').textContent = issuesCount;
         }
 
         // Export to CSV
@@ -827,21 +721,19 @@
             let filteredData = productionData;
             
             if (lineFilter) {
-                filteredData = productionData.filter(d => d.line === lineFilter);
+                filteredData = productionData.filter(d => d.lineNo === lineFilter);
             }
             
-            let csv = 'Line,Model,Time Shift,Cycle Time,Sample,Pass,Fail,Pass Rate %,Target,Actual,Production %,Break Time,Down Time,Remarks\n';
+            let csv = 'NO,DATE,M/O NUMBER,LINE NO,PRODUCT NAME,CL CODE,LOT NUMBER,SUPPLY QTY,ACCEPT QTY,DOWNTIME,CAUSE,CORRECTION,CORRECTIVE ACTION,REMARK\n';
             
             filteredData.forEach(row => {
-                const passRate = row.sample > 0 ? ((row.pass / row.sample) * 100).toFixed(1) : 0;
-                const productionPercent = row.target > 0 ? ((row.actual / row.target) * 100).toFixed(1) : 0;
-                
-                csv += `${row.line},${row.model},"${row.timeShift}",${row.cycleTime},${row.sample},${row.pass},${row.fail},${passRate},${row.target},${row.actual},${productionPercent},${row.breakTime},${row.downtime},"${row.remarks}"\n`;
+                const acceptRate = row.supplyQty > 0 ? ((row.acceptQty / row.supplyQty) * 100).toFixed(1) : 0;
+                csv += `${row.no},"${row.date}","${row.moNumber}","${row.lineNo}","${row.productName}","${row.clCode}","${row.lotNumber}",${row.supplyQty},${row.acceptQty},${row.downtime},"${row.cause}","${row.correction}","${row.correctiveAction}","${acceptRate}% | ${row.remark}"\n`;
             });
             
             const element = document.createElement('a');
             element.setAttribute('href', 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv));
-            element.setAttribute('download', `Production-Report-${new Date().toISOString().split('T')[0]}.csv`);
+            element.setAttribute('download', `Production-QC-Report-${new Date().toISOString().split('T')[0]}.csv`);
             element.style.display = 'none';
             document.body.appendChild(element);
             element.click();
@@ -851,6 +743,9 @@
         // Add New Entry
         function addNewEntry() {
             document.getElementById('modal').style.display = 'block';
+            document.getElementById('entryForm').reset();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('formDate').value = today;
         }
 
         function closeModal() {
@@ -861,25 +756,27 @@
             event.preventDefault();
             
             const newEntry = {
-                line: document.getElementById('formLine').value,
-                model: document.getElementById('formModel').value,
-                timeShift: document.getElementById('formTimeShift').value,
-                cycleTime: parseInt(document.getElementById('formCycleTime').value),
-                sample: parseInt(document.getElementById('formSample').value),
-                pass: parseInt(document.getElementById('formPass').value),
-                fail: parseInt(document.getElementById('formFail').value),
-                target: parseInt(document.getElementById('formTarget').value),
-                actual: parseInt(document.getElementById('formActual').value),
-                breakTime: parseInt(document.getElementById('formBreak').value) || 0,
+                no: productionData.length + 1,
+                date: document.getElementById('formDate').value,
+                moNumber: document.getElementById('formMONumber').value,
+                lineNo: document.getElementById('formLineNo').value,
+                productName: document.getElementById('formProductName').value,
+                clCode: document.getElementById('formCLCode').value,
+                lotNumber: document.getElementById('formLotNumber').value,
+                supplyQty: parseInt(document.getElementById('formSupplyQty').value),
+                acceptQty: parseInt(document.getElementById('formAcceptQty').value),
                 downtime: parseInt(document.getElementById('formDowntime').value) || 0,
-                remarks: document.getElementById('formRemarks').value
+                cause: document.getElementById('formCause').value,
+                correction: document.getElementById('formCorrection').value,
+                correctiveAction: document.getElementById('formCorrectiveAction').value,
+                remark: document.getElementById('formRemark').value
             };
             
             productionData.push(newEntry);
             closeModal();
             renderDashboard();
             
-            alert('Entry saved successfully!');
+            alert('✅ Entry saved successfully!');
         }
 
         // Close modal when clicking outside
